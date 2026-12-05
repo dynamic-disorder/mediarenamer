@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 using System.Windows;
@@ -66,7 +66,16 @@ public partial class MainWindow : Window
             })
             .ToList();
 
-        var plan = _fileRenamer.BuildRenamePlan(files, pattern);
+        IReadOnlyList<RenamePlanItem> plan;
+        try
+        {
+            plan = _fileRenamer.BuildRenamePlan(files, pattern);
+        }
+        catch (ArgumentException ex)
+        {
+            System.Windows.Forms.MessageBox.Show(ex.Message, "Invalid pattern");
+            return;
+        }
 
         _planItems.Clear();
         foreach (var item in plan)
@@ -85,11 +94,17 @@ public partial class MainWindow : Window
 
         var dryRun = DryRunCheckBox.IsChecked == true;
 
-        _fileRenamer.ApplyRename(_planItems, dryRun);
+        var result = _fileRenamer.ApplyRename(_planItems, dryRun);
 
-        StatusTextBlock.Text = dryRun
-            ? "Dry run completed. No files renamed."
-            : "Rename completed.";
+        if (dryRun)
+        {
+            StatusTextBlock.Text = $"Dry run completed. {_planItems.Count} file(s) would be renamed.";
+            return;
+        }
+
+        StatusTextBlock.Text = result.Skipped == 0
+            ? $"Rename completed. {result.Moved} file(s) renamed."
+            : $"Rename completed. {result.Moved} file(s) renamed, {result.Skipped} skipped because the source vanished or the target exists.";
     }
 }
 /*Note: add reference from MediaRenamer.Wpf to MediaRenamer.Core, and add System.Windows.Forms reference for FolderBrowserDialog (or replace with a WPF file dialog if you prefer).*/

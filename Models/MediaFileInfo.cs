@@ -9,7 +9,6 @@ public class MediaFileInfo
     public string Extension => Path.GetExtension(FullPath);
     public DateTime? MetadataTimestamp { get; }
     public DateTime FileCreationTime { get; }
-    public DateTime FileLastWriteTime { get; }
 
     public MediaFileInfo(string fullPath, DateTime? metadataTimestamp)
     {
@@ -17,7 +16,6 @@ public class MediaFileInfo
         MetadataTimestamp = metadataTimestamp;
         var fi = new FileInfo(fullPath);
         FileCreationTime = fi.CreationTime;
-        FileLastWriteTime = fi.LastWriteTime;
     }
 
     public DateTime GetBestTimestamp()

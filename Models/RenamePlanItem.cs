@@ -14,7 +14,7 @@ public class RenamePlanItem
     {
         OriginalPath = originalPath;
         NewName = newName;
-        NewPath = Path.Combine(Path.GetDirectoryName(originalPath)!, newName);
+        NewPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(originalPath))!, newName);
         Reason = reason;
     }
 }

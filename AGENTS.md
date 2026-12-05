@@ -51,8 +51,9 @@ Video metadata is not implemented. `TODOS.md` and `README.md` describe a `Compos
 `FileRenamer.BuildRenamePlan(files, pattern = "yyyyMMdd_HHmmss")` returns `RenamePlanItem`s and touches no files. `ApplyRename(plan, dryRun)` then moves them.
 
 - The name is `timestamp + lowercased extension`, formatted with `CultureInfo.InvariantCulture` — keep the culture argument, or a machine with a non-Gregorian locale changes the output.
-- **Collisions are resolved against the filesystem, not against the plan.** The `_1` suffix loop tests `File.Exists`, but `BuildRenamePlan` moves nothing, so two files that share a timestamp both receive the same target name. `ApplyRename` then moves the first and silently skips the second, because its target now exists. A folder of photos burst-shot inside one second loses names without an error — a real defect, not a design choice.
-- `ApplyRename` skips a missing source and an existing target without reporting either. A partially applied batch looks finished; verify by listing the folder, not by trusting the status text.
+- **Collisions are resolved against the filesystem and the batch.** The `_1` suffix loop tests `File.Exists` and a set of names already planned in this run, so two files that share a timestamp receive `name` and `name_1` rather than one target.
+- `ApplyRename` returns a `RenameResult` with the moved and skipped counts; the status text shows both. A missing source and an existing target are counted as skipped, not silently dropped.
+- The pattern is validated once in `BuildRenamePlan` (`FileRenamer.ValidatePattern`): a bad format or a name containing a path separator is rejected with an `ArgumentException`, and the window shows the message instead of crashing.
 
 `Scan` rebuilds the plan into a grid, and `Rename` applies exactly what the grid holds, with the dry-run checkbox deciding whether anything moves. Never add a code path that renames without going through that plan.
 
