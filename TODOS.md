@@ -29,7 +29,8 @@
   - Support for custom naming templates
 
 ## Testing
-- [ ] **Unit Tests**:
+- [x] **Unit Tests**: rename plan, collision rule, moved/skipped counts and the pattern gate (`MediaRenamer.Tests`)
+- [ ] **Metadata Tests**:
   - Add unit tests for metadata extraction services
   - Test edge cases (corrupted files, missing metadata)
 

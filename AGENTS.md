@@ -2,7 +2,7 @@
 
 | | |
 | :--- | :--- |
-| **Need** | A session with no memory of this repository: three projects, a Windows-only runtime that still cross-compiles on Linux, the metadata fallback chain, and the README that describes a directory layout the tree does not have. |
+| **Need** | A session with no memory of this repository: four projects, a Windows-only runtime that still cross-compiles on Linux, the metadata fallback chain, and the README that describes a directory layout the tree does not have. |
 | **Why** | Every change here touches real media files. A wrong timestamp or a rename applied on the wrong pass is unrecoverable, and a build-flag mistake turns a working Linux build into `NETSDK1100`. |
 | **What** | Project map, build and run split by platform, the metadata fallback chain, the rename plan's collision rule, the machine-level agent configuration it relies on, and the drift already found. Deliberately not repeated: `TODOS.md`, which owns planned features. |
 | **DoD** | A session can build on either platform, predict which timestamp a file will be renamed from, and know why a dry run is the only safe first move. |
@@ -12,15 +12,16 @@ Loaded automatically as workspace instructions for anything under `mediarenamer/
 
 ## What this repository is
 
-One solution, `MediaRenamer.sln`, with three `net10.0-windows` projects:
+One solution, `MediaRenamer.sln`, with four `net10.0-windows` projects:
 
 | Project | Assembly | Role |
 | :--- | :--- | :--- |
 | `Models/` | `MediaRenamer.Core.Models` | `MediaFileInfo`, `RenamePlanItem` — data only |
 | `Services/` | `MediaRenamer.Core.Services` | `IMetadataProvider`, `ExifMetadataProvider`, `FileRenamer` |
 | `WpfApp/` | `MediaRenamer.WpfApp` | WPF window, references both libraries |
+| `MediaRenamer.Tests/` | test project | Rename plan, collision rule, counts and pattern gate |
 
-The tool renames photos by capture time. It reads EXIF, falls back to filesystem time, builds a rename plan first, and only then applies it. There is **no test project** — that is a known gap in `TODOS.md`, not an oversight to fix silently in an unrelated change.
+The tool renames photos by capture time. It reads EXIF, falls back to filesystem time, builds a rename plan first, and only then applies it. `MediaRenamer.Tests` covers the rename plan, the collision rule, the moved/skipped counts and the pattern gate; metadata extraction and the WPF window remain untested (the open items are in `TODOS.md`).
 
 ## Build and run
 
@@ -73,9 +74,10 @@ block the commit.
 
 ```bash
 dotnet build MediaRenamer.sln    # exit 0, every error with file and line
+dotnet test MediaRenamer.sln     # the planner, collision and pattern-gate suite
 ```
 
-There is no automated test, so evidence for a behaviour change is a dry run against a scratch folder:
+There is no test for the WPF window or the EXIF reader, so evidence for those remains a dry run against a scratch folder:
 
 ```bash
 # build a plan only, never apply it
@@ -91,7 +93,7 @@ On Linux only the build is provable; the window needs Windows. State which platf
 | `README.md` shows `MediaRenamer.Core/` and `MediaRenamer.Wpf/` folders | The tree has `Models/`, `Services/`, `WpfApp/`; the assemblies carry the `MediaRenamer.Core.*` names, which is where the confusion started | Follow the tree, not the README's diagram |
 | `README.md` describes `[Inject]` and `CompositeMetadataProvider` | Neither exists; the tree is plain constructor injection | Treat it as a design sketch |
 | The tool "preserves creation time" | It names files from EXIF where available and falls back to filesystem time; `File.Move` preserves the file's timestamps but the tool does not set them | Describe what the code does |
-| `TODOS.md` lists tests, video support, batch processing | All still absent — do not assume any of them exists | Read the code |
+| `TODOS.md` lists metadata and integration tests, video support, batch processing | The rename plan now has tests; metadata, window, video and batch are still absent — do not assume they exist | Read the code |
 
 ## Where work is recorded
 
